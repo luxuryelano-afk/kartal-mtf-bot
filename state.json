@@ -3,5 +3,13 @@
   "balance": 597.3469387755102,
   "tp_count": 0,
   "sl_count": 1,
-  "positions": {}
+  "positions": {
+    "BTW-USDT-SWAP": {
+      "dir": "SHORT",
+      "entry": 0.9253,
+      "sl": 0.9739,
+      "tp": 0.331,
+      "qty": 322.7855499705556
+    }
+  }
 }
