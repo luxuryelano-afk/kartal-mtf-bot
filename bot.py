@@ -13,21 +13,25 @@ LEVERAGE = 10
 MARGIN_PCT = 5.0
 TOP_N = 100
 FALLBACK_RR = 2.0
-OKX_BASE = "https://okx.com"
+
+OKX_BASE = "https://www." + "okx.com"
+TG_API = "https://api." + "telegram.org/bot"
 
 def detect_chat_id(state):
     if state.get("chat_id"):
         return str(state["chat_id"])
     if not TELEGRAM_TOKEN:
+        print("HATA: TELEGRAM_TOKEN eksik!")
         return None
     try:
-        url = f"https://telegram.org{TELEGRAM_TOKEN}/getUpdates"
+        url = f"{TG_API}{TELEGRAM_TOKEN}/getUpdates"
         resp = requests.get(url, timeout=15).json()
         for item in reversed(resp.get("result", [])):
             msg = item.get("message") or item.get("channel_post") or item.get("my_chat_member")
             if msg and "chat" in msg:
                 cid = str(msg["chat"]["id"])
                 state["chat_id"] = cid
+                print(f"Chat ID bulundu: {cid}")
                 return cid
     except Exception as e:
         print("Chat ID bulma hatasi:", e)
@@ -35,11 +39,12 @@ def detect_chat_id(state):
 
 def send_telegram(text, chat_id):
     if not TELEGRAM_TOKEN or not chat_id:
-        print("Token veya Chat ID eksik! Bota /start yazin.")
+        print("Token veya Chat ID eksik! Bota Telegram'dan /start yazin.")
         return
-    url = f"https://telegram.org{TELEGRAM_TOKEN}/sendMessage"
+    url = f"{TG_API}{TELEGRAM_TOKEN}/sendMessage"
     try:
-        requests.post(url, json={"chat_id": chat_id, "text": text}, timeout=15)
+        r = requests.post(url, json={"chat_id": chat_id, "text": text}, timeout=15)
+        print("Telegram gonderim durumu:", r.status_code)
     except Exception as e:
         print("Telegram gonderim hatasi:", e)
 
