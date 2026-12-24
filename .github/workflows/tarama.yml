@@ -1,0 +1,36 @@
+name: Futures Top 100 MTF Tarama
+
+on:
+  schedule:
+    - cron: '*/5 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Depoyu Cek
+        uses: actions/checkout@v4
+
+      - name: Python Kur
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Kutuphaneleri Yukle
+        run: pip install requests pandas numpy
+
+      - name: Botu Calistir
+        env:
+          TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
+        run: python bot.py
+
+      - name: Kasa Durumunu Kaydet
+        run: |
+          git config --local user.email "bot@github.com"
+          git config --local user.name "MTF Sinyal Bot"
+          git add state.json || true
+          git diff --quiet && git diff --staged --quiet || (git commit -m "Kasa ve pozisyon guncellemesi" && git push)
