@@ -96,7 +96,6 @@ def calc_rsi(df, length=14):
     avg_loss = rma(-delta.clip(upper=0), length)
     rs = avg_gain / avg_loss.replace(0, np.nan)
     return (100 - (100 / (1 + rs))).fillna(50)
-
 def get_daily_liquidity_targets(df_1d, pivot_len=15):
     highs, lows = df_1d["high"].values, df_1d["low"].values
     close_now = df_1d["close"].iloc[-1]
@@ -221,3 +220,29 @@ def main():
                     qty = pos_size / entry
                     stop_pct = (risk / entry) * 100.0
                     state["positions"][inst_id] = {"dir": "LONG", "entry": entry, "sl": sl, "tp": tp, "qty": qty}
+                    new_signals.append(f"LONG | #{sym}.P (5m)\nGiriş: {entry:g}\nTP: {tp:g} | SL: {sl:g}\nPozisyon: {pos_size:.2f}$ (Teminat: {margin:.2f}$)\n5m RSI: {rsi_5m.iloc[c_idx]:.1f} | 1D RSI: {rsi_1d:.1f} | Stop: %{stop_pct:.2f}")
+
+            elif di_dn and macd_dn and rsi_bear and rsi_1d <= 50:
+                sl = get_swing_sl(df_5m, "SHORT")
+                if sl and sl > entry:
+                    risk = sl - entry
+                    tp = d_low if (d_low and d_low < entry) else (entry - risk * FALLBACK_RR)
+                    margin = state["balance"] * (MARGIN_PCT / 100.0)
+                    pos_size = margin * LEVERAGE
+                    qty = pos_size / entry
+                    stop_pct = (risk / entry) * 100.0
+                    state["positions"][inst_id] = {"dir": "SHORT", "entry": entry, "sl": sl, "tp": tp, "qty": qty}
+                    new_signals.append(f"SHORT | #{sym}.P (5m)\nGiriş: {entry:g}\nTP: {tp:g} | SL: {sl:g}\nPozisyon: {pos_size:.2f}$ (Teminat: {margin:.2f}$)\n5m RSI: {rsi_5m.iloc[c_idx]:.1f} | 1D RSI: {rsi_1d:.1f} | Stop: %{stop_pct:.2f}")
+            time.sleep(0.06)
+        except Exception as e:
+            print(f"{inst_id} tarama hatasi:", e)
+
+    if new_signals:
+        send_telegram(f"FUTURES TOP {TOP_N} TARAMA (5m)\n\n" + "\n\n".join(new_signals), chat_id)
+    else:
+        print("Yeni sinyal yok.")
+
+    save_state(state)
+
+if __name__ == "__main__":
+    main()
