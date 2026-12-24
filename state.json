@@ -1,15 +1,7 @@
 {
   "chat_id": "5709681367",
-  "balance": 600.0,
+  "balance": 597.3469387755102,
   "tp_count": 0,
-  "sl_count": 0,
-  "positions": {
-    "MON-USDT-SWAP": {
-      "dir": "LONG",
-      "entry": 0.00882,
-      "sl": 0.008742,
-      "tp": 0.008976,
-      "qty": 34013.60544217687
-    }
-  }
+  "sl_count": 1,
+  "positions": {}
 }
