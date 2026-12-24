@@ -13,7 +13,7 @@ LEVERAGE = 10
 MARGIN_PCT = 5.0
 TOP_N = 100
 FALLBACK_RR = 2.0
-BYBIT_BASE = "https://bybit.com"
+OKX_BASE = "https://okx.com"
 
 def detect_chat_id(state):
     if state.get("chat_id"):
@@ -22,7 +22,7 @@ def detect_chat_id(state):
         return None
     try:
         url = f"https://telegram.org{TELEGRAM_TOKEN}/getUpdates"
-        resp = requests.get(url, timeout=10).json()
+        resp = requests.get(url, timeout=15).json()
         for item in reversed(resp.get("result", [])):
             msg = item.get("message") or item.get("channel_post") or item.get("my_chat_member")
             if msg and "chat" in msg:
@@ -35,11 +35,11 @@ def detect_chat_id(state):
 
 def send_telegram(text, chat_id):
     if not TELEGRAM_TOKEN or not chat_id:
-        print("Token veya Chat ID eksik!")
+        print("Token veya Chat ID eksik! Bota /start yazin.")
         return
     url = f"https://telegram.org{TELEGRAM_TOKEN}/sendMessage"
     try:
-        requests.post(url, json={"chat_id": chat_id, "text": text}, timeout=10)
+        requests.post(url, json={"chat_id": chat_id, "text": text}, timeout=15)
     except Exception as e:
         print("Telegram gonderim hatasi:", e)
 
@@ -54,20 +54,19 @@ def save_state(state):
         json.dump(state, f, indent=2, ensure_ascii=False)
 
 def get_top_symbols(limit=100):
-    url = f"{BYBIT_BASE}/v5/market/tickers"
-    resp = requests.get(url, params={"category": "linear"}, timeout=15).json()
-    items = resp.get("result", {}).get("list", [])
-    usdt_pairs = [x for x in items if x["symbol"].endswith("USDT") and "-" not in x["symbol"]]
-    usdt_pairs.sort(key=lambda x: float(x.get("turnover24h", 0)), reverse=True)
-    return [x["symbol"] for x in usdt_pairs[:limit]]
+    url = f"{OKX_BASE}/api/v5/market/tickers"
+    resp = requests.get(url, params={"instType": "SWAP"}, timeout=15).json()
+    items = resp.get("data", [])
+    usdt_pairs = [x for x in items if x["instId"].endswith("-USDT-SWAP")]
+    usdt_pairs.sort(key=lambda x: float(x.get("volCcy24h", 0)) * float(x.get("last", 0)), reverse=True)
+    return [x["instId"] for x in usdt_pairs[:limit]]
 
-def get_klines(symbol, interval, limit=150):
-    bybit_int = "D" if interval == "1D" else interval.replace("m", "")
-    url = f"{BYBIT_BASE}/v5/market/kline"
-    params = {"category": "linear", "symbol": symbol, "interval": bybit_int, "limit": limit}
-    resp = requests.get(url, params=params, timeout=10).json()
-    data = list(reversed(resp.get("result", {}).get("list", [])))
-    df = pd.DataFrame(data, columns=["open_time", "open", "high", "low", "close", "volume", "turnover"])
+def get_klines(inst_id, bar, limit=150):
+    url = f"{OKX_BASE}/api/v5/market/candles"
+    params = {"instId": inst_id, "bar": bar, "limit": limit}
+    resp = requests.get(url, params=params, timeout=15).json()
+    data = list(reversed(resp.get("data", [])))
+    df = pd.DataFrame(data, columns=["ts", "open", "high", "low", "close", "vol", "volCcy", "volCcyQuote", "confirm"])
     for col in ["open", "high", "low", "close"]:
         df[col] = df[col].astype(float)
     return df
@@ -97,6 +96,7 @@ def calc_rsi(df, length=14):
     avg_loss = rma(-delta.clip(upper=0), length)
     rs = avg_gain / avg_loss.replace(0, np.nan)
     return (100 - (100 / (1 + rs))).fillna(50)
+
 def get_daily_liquidity_targets(df_1d, pivot_len=15):
     highs, lows = df_1d["high"].values, df_1d["low"].values
     close_now = df_1d["close"].iloc[-1]
@@ -126,43 +126,47 @@ def get_swing_sl(df_5m, direction, left=5, right=2):
                 return float(highs[i])
     return None
 
+def clean_sym(inst_id):
+    return inst_id.replace("-USDT-SWAP", "USDT")
+
 def check_open_positions(state, chat_id):
     closed = []
-    for sym, pos in state["positions"].items():
+    for inst_id, pos in state["positions"].items():
         try:
-            df = get_klines(sym, "5m", limit=5)
+            df = get_klines(inst_id, "5m", limit=5)
             r_high, r_low = df["high"].iloc[-2:].max(), df["low"].iloc[-2:].min()
             entry, sl, tp, qty = pos["entry"], pos["sl"], pos["tp"], pos["qty"]
+            sym = clean_sym(inst_id)
             if pos["dir"] == "LONG":
                 if r_low <= sl:
                     pnl = (sl - entry) * qty
                     state["balance"] += pnl
                     state["sl_count"] += 1
                     send_telegram(f"❌ STOP-LOSS OLDU (-${abs(pnl):.2f})\n🪙 Coin: #{sym}.P\n💰 Yeni Güncel Kasa: ${state['balance']:.2f}\n📊 İstatistik: {state['tp_count']} TP / {state['sl_count']} SL", chat_id)
-                    closed.append(sym)
+                    closed.append(inst_id)
                 elif r_high >= tp:
                     pnl = (tp - entry) * qty
                     state["balance"] += pnl
                     state["tp_count"] += 1
                     send_telegram(f"✅ TP VURULDU! (+${pnl:.2f})\n🪙 Coin: #{sym}.P\n💰 Yeni Güncel Kasa: ${state['balance']:.2f}\n📊 İstatistik: {state['tp_count']} TP / {state['sl_count']} SL", chat_id)
-                    closed.append(sym)
+                    closed.append(inst_id)
             elif pos["dir"] == "SHORT":
                 if r_high >= sl:
                     pnl = (entry - sl) * qty
                     state["balance"] += pnl
                     state["sl_count"] += 1
                     send_telegram(f"❌ STOP-LOSS OLDU (-${abs(pnl):.2f})\n🪙 Coin: #{sym}.P\n💰 Yeni Güncel Kasa: ${state['balance']:.2f}\n📊 İstatistik: {state['tp_count']} TP / {state['sl_count']} SL", chat_id)
-                    closed.append(sym)
+                    closed.append(inst_id)
                 elif r_low <= tp:
                     pnl = (entry - tp) * qty
                     state["balance"] += pnl
                     state["tp_count"] += 1
                     send_telegram(f"✅ TP VURULDU! (+${pnl:.2f})\n🪙 Coin: #{sym}.P\n💰 Yeni Güncel Kasa: ${state['balance']:.2f}\n📊 İstatistik: {state['tp_count']} TP / {state['sl_count']} SL", chat_id)
-                    closed.append(sym)
+                    closed.append(inst_id)
         except Exception as e:
-            print(f"{sym} kontrol hatasi:", e)
-    for sym in closed:
-        del state["positions"][sym]
+            print(f"{inst_id} kontrol hatasi:", e)
+    for inst_id in closed:
+        del state["positions"][inst_id]
 
 def main():
     state = load_state()
@@ -177,11 +181,11 @@ def main():
     print(f"Taranan coin sayisi: {len(symbols)}")
     new_signals = []
 
-    for sym in symbols:
-        if sym in state["positions"]:
+    for inst_id in symbols:
+        if inst_id in state["positions"]:
             continue
         try:
-            df_5m = get_klines(sym, "5m", limit=100)
+            df_5m = get_klines(inst_id, "5m", limit=100)
             if len(df_5m) < 40:
                 continue
             di_p, di_m = calc_adx_di(df_5m, 14)
@@ -201,10 +205,11 @@ def main():
             if not ((di_up and macd_up and rsi_bull) or (di_dn and macd_dn and rsi_bear)):
                 continue
 
-            df_1d = get_klines(sym, "1D", limit=90)
+            df_1d = get_klines(inst_id, "1D", limit=90)
             rsi_1d = calc_rsi(df_1d, 14).iloc[-1]
             d_high, d_low = get_daily_liquidity_targets(df_1d, 15)
             entry = float(df_5m["close"].iloc[c_idx])
+            sym = clean_sym(inst_id)
 
             if di_up and macd_up and rsi_bull and rsi_1d >= 50:
                 sl = get_swing_sl(df_5m, "LONG")
@@ -215,30 +220,4 @@ def main():
                     pos_size = margin * LEVERAGE
                     qty = pos_size / entry
                     stop_pct = (risk / entry) * 100.0
-                    state["positions"][sym] = {"dir": "LONG", "entry": entry, "sl": sl, "tp": tp, "qty": qty}
-                    new_signals.append(f"LONG | #{sym}.P (5m)\nGiriş: {entry:g}\nTP: {tp:g} | SL: {sl:g}\nPozisyon: {pos_size:.2f}$ (Teminat: {margin:.2f}$)\n5m RSI: {rsi_5m.iloc[c_idx]:.1f} | 1D RSI: {rsi_1d:.1f} | Stop: %{stop_pct:.2f}")
-
-            elif di_dn and macd_dn and rsi_bear and rsi_1d <= 50:
-                sl = get_swing_sl(df_5m, "SHORT")
-                if sl and sl > entry:
-                    risk = sl - entry
-                    tp = d_low if (d_low and d_low < entry) else (entry - risk * FALLBACK_RR)
-                    margin = state["balance"] * (MARGIN_PCT / 100.0)
-                    pos_size = margin * LEVERAGE
-                    qty = pos_size / entry
-                    stop_pct = (risk / entry) * 100.0
-                    state["positions"][sym] = {"dir": "SHORT", "entry": entry, "sl": sl, "tp": tp, "qty": qty}
-                    new_signals.append(f"SHORT | #{sym}.P (5m)\nGiriş: {entry:g}\nTP: {tp:g} | SL: {sl:g}\nPozisyon: {pos_size:.2f}$ (Teminat: {margin:.2f}$)\n5m RSI: {rsi_5m.iloc[c_idx]:.1f} | 1D RSI: {rsi_1d:.1f} | Stop: %{stop_pct:.2f}")
-            time.sleep(0.05)
-        except Exception as e:
-            print(f"{sym} tarama hatasi:", e)
-
-    if new_signals:
-        send_telegram(f"FUTURES TOP {TOP_N} TARAMA (5m)\n\n" + "\n\n".join(new_signals), chat_id)
-    else:
-        print("Yeni sinyal yok.")
-
-    save_state(state)
-
-if __name__ == "__main__":
-    main()
+                    state["positions"][inst_id] = {"dir": "LONG", "entry": entry, "sl": sl, "tp": tp, "qty": qty}
