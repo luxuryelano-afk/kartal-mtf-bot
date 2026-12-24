@@ -13,6 +13,7 @@ LEVERAGE = 10
 MARGIN_PCT = 5.0
 TOP_N = 100
 FALLBACK_RR = 2.0
+SL_LOOKBACK = 30
 
 OKX_BASE = "https://www." + "okx.com"
 TG_API = "https://api." + "telegram.org/bot"
@@ -21,7 +22,6 @@ def detect_chat_id(state):
     if state.get("chat_id"):
         return str(state["chat_id"])
     if not TELEGRAM_TOKEN:
-        print("HATA: TELEGRAM_TOKEN eksik!")
         return None
     try:
         url = f"{TG_API}{TELEGRAM_TOKEN}/getUpdates"
@@ -31,7 +31,6 @@ def detect_chat_id(state):
             if msg and "chat" in msg:
                 cid = str(msg["chat"]["id"])
                 state["chat_id"] = cid
-                print(f"Chat ID bulundu: {cid}")
                 return cid
     except Exception as e:
         print("Chat ID bulma hatasi:", e)
@@ -39,12 +38,11 @@ def detect_chat_id(state):
 
 def send_telegram(text, chat_id):
     if not TELEGRAM_TOKEN or not chat_id:
-        print("Token veya Chat ID eksik! Bota Telegram'dan /start yazin.")
+        print("Token veya Chat ID eksik!")
         return
     url = f"{TG_API}{TELEGRAM_TOKEN}/sendMessage"
     try:
-        r = requests.post(url, json={"chat_id": chat_id, "text": text}, timeout=15)
-        print("Telegram gonderim durumu:", r.status_code)
+        requests.post(url, json={"chat_id": chat_id, "text": text}, timeout=15)
     except Exception as e:
         print("Telegram gonderim hatasi:", e)
 
@@ -116,22 +114,41 @@ def get_daily_liquidity_targets(df_1d, pivot_len=15):
         last_low = None
     return last_high, last_low
 
-def get_swing_sl(df_5m, direction, left=5, right=2):
-    sub = df_5m.iloc[:-1]
+def get_swing_sl(df_5m, direction, lookback=SL_LOOKBACK):
+    # Sinyal mumu (-2) dahil son 30 mumun kesin dip veya tepe fitil ucu
+    sub = df_5m.iloc[-1 - lookback : -1]
+    if len(sub) == 0:
+        return None
     if direction == "LONG":
-        lows = sub["low"].values
-        for i in range(len(lows) - 1 - right, left - 1, -1):
-            if lows[i] == np.min(lows[i - left : i + right + 1]):
-                return float(lows[i])
+        return float(sub["low"].min())
     else:
-        highs = sub["high"].values
-        for i in range(len(highs) - 1 - right, left - 1, -1):
-            if highs[i] == np.max(highs[i - left : i + right + 1]):
-                return float(highs[i])
-    return None
+        return float(sub["high"].max())
 
 def clean_sym(inst_id):
     return inst_id.replace("-USDT-SWAP", "USDT")
+
+def close_existing_on_new_signal(state, inst_id, close_price, chat_id):
+    if inst_id not in state["positions"]:
+        return
+    pos = state["positions"][inst_id]
+    entry, qty = pos["entry"], pos["qty"]
+    sym = clean_sym(inst_id)
+    pnl = (close_price - entry) * qty if pos["dir"] == "LONG" else (entry - close_price) * qty
+    state["balance"] += pnl
+    if pnl > 0:
+        state["tp_count"] += 1
+        status_txt = f"🔄 YENİ SİNYALDE KAPATILDI (+${pnl:.2f})"
+    else:
+        state["sl_count"] += 1
+        status_txt = f"🔄 YENİ SİNYALDE KAPATILDI (-${abs(pnl):.2f})"
+    send_telegram(
+        f"{status_txt}\n"
+        f"🪙 Coin: #{sym}.P\n"
+        f"💰 Yeni Güncel Kasa: ${state['balance']:.2f}\n"
+        f"📊 İstatistik: {state['tp_count']} TP / {state['sl_count']} SL",
+        chat_id
+    )
+    del state["positions"][inst_id]
 
 def check_open_positions(state, chat_id):
     closed = []
@@ -174,20 +191,14 @@ def check_open_positions(state, chat_id):
 
 def main():
     state = load_state()
-    first_detect = (state.get("chat_id") is None)
     chat_id = detect_chat_id(state)
-
-    if first_detect and chat_id:
-        send_telegram(f"✅ Bağlantı Başarılı! (Chat ID: {chat_id})\n💰 Başlangıç Kasası: ${state['balance']:.2f} | 10x | Max %5\n🔍 Top {TOP_N} taraması başlatıldı.", chat_id)
-
     check_open_positions(state, chat_id)
+
     symbols = get_top_symbols(TOP_N)
     print(f"Taranan coin sayisi: {len(symbols)}")
     new_signals = []
 
     for inst_id in symbols:
-        if inst_id in state["positions"]:
-            continue
         try:
             df_5m = get_klines(inst_id, "5m", limit=100)
             if len(df_5m) < 40:
@@ -216,8 +227,9 @@ def main():
             sym = clean_sym(inst_id)
 
             if di_up and macd_up and rsi_bull and rsi_1d >= 50:
-                sl = get_swing_sl(df_5m, "LONG")
+                sl = get_swing_sl(df_5m, "LONG", SL_LOOKBACK)
                 if sl and sl < entry:
+                    close_existing_on_new_signal(state, inst_id, entry, chat_id)
                     risk = entry - sl
                     tp = d_high if (d_high and d_high > entry) else (entry + risk * FALLBACK_RR)
                     margin = state["balance"] * (MARGIN_PCT / 100.0)
@@ -228,8 +240,9 @@ def main():
                     new_signals.append(f"LONG | #{sym}.P (5m)\nGiriş: {entry:g}\nTP: {tp:g} | SL: {sl:g}\nPozisyon: {pos_size:.2f}$ (Teminat: {margin:.2f}$)\n5m RSI: {rsi_5m.iloc[c_idx]:.1f} | 1D RSI: {rsi_1d:.1f} | Stop: %{stop_pct:.2f}")
 
             elif di_dn and macd_dn and rsi_bear and rsi_1d <= 50:
-                sl = get_swing_sl(df_5m, "SHORT")
+                sl = get_swing_sl(df_5m, "SHORT", SL_LOOKBACK)
                 if sl and sl > entry:
+                    close_existing_on_new_signal(state, inst_id, entry, chat_id)
                     risk = sl - entry
                     tp = d_low if (d_low and d_low < entry) else (entry - risk * FALLBACK_RR)
                     margin = state["balance"] * (MARGIN_PCT / 100.0)
