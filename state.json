@@ -3,5 +3,13 @@
   "balance": 600.0,
   "tp_count": 0,
   "sl_count": 0,
-  "positions": {}
+  "positions": {
+    "MON-USDT-SWAP": {
+      "dir": "LONG",
+      "entry": 0.00882,
+      "sl": 0.008742,
+      "tp": 0.008976,
+      "qty": 34013.60544217687
+    }
+  }
 }
