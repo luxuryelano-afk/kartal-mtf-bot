@@ -20,6 +20,16 @@
       "tp1_hit": false,
       "qty": 413.5770627668136,
       "real_pnl": 0.0
+    },
+    "CHIP-USDT-SWAP": {
+      "dir": "SHORT",
+      "entry": 0.01951,
+      "sl": 0.02011,
+      "tp1": 0.01666,
+      "tp2": 0.01606,
+      "tp1_hit": false,
+      "qty": 15084.645713217047,
+      "real_pnl": 0.0
     }
   }
 }
