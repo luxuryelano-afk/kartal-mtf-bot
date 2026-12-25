@@ -63,6 +63,16 @@
       "tp1_hit": false,
       "qty": 3.5887681015426303,
       "real_pnl": 0.0
+    },
+    "USAR-USDT-SWAP": {
+      "dir": "LONG",
+      "entry": 6.498,
+      "sl": 6.467,
+      "tp1": 8.437,
+      "tp2": 8.468,
+      "tp1_hit": false,
+      "qty": 45.2600101448782,
+      "real_pnl": 0.0
     }
   }
 }
