@@ -1,8 +1,8 @@
 {
   "chat_id": "5709681367",
-  "balance": 588.1990918428371,
+  "balance": 585.682012205003,
   "tp_count": 2,
-  "sl_count": 6,
+  "sl_count": 9,
   "positions": {
     "GPRO-USDT-SWAP": {
       "dir": "LONG",
@@ -32,36 +32,6 @@
       "tp2": 0.1574,
       "tp1_hit": false,
       "qty": 2759.7227493946552,
-      "real_pnl": 0.0
-    },
-    "BTC-USDT-SWAP": {
-      "dir": "SHORT",
-      "entry": 49380.6,
-      "sl": 49587.1,
-      "tp1": 42466.4,
-      "tp2": 40762.0,
-      "tp1_hit": false,
-      "qty": 0.0059413236268523635,
-      "real_pnl": 0.0
-    },
-    "ZHONGJI-USDT-SWAP": {
-      "dir": "SHORT",
-      "entry": 54.95,
-      "sl": 54.99,
-      "tp1": 54.89,
-      "tp2": 54.830000000000005,
-      "tp1_hit": false,
-      "qty": 5.339146960657795,
-      "real_pnl": 0.0
-    },
-    "OKB-USDT-SWAP": {
-      "dir": "SHORT",
-      "entry": 81.95,
-      "sl": 82.25,
-      "tp1": 64.67,
-      "tp2": 64.37,
-      "tp1_hit": false,
-      "qty": 3.5887681015426303,
       "real_pnl": 0.0
     },
     "USAR-USDT-SWAP": {
