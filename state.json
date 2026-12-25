@@ -20,6 +20,16 @@
       "tp1_hit": false,
       "qty": 0.005864964695576651,
       "real_pnl": 0.0
+    },
+    "HBAR-USDT-SWAP": {
+      "dir": "SHORT",
+      "entry": 0.04801,
+      "sl": 0.04832,
+      "tp1": 0.03951,
+      "tp2": 0.0392,
+      "tp1_hit": false,
+      "qty": 6065.040496001885,
+      "real_pnl": 0.0
     }
   }
 }
