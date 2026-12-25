@@ -23,6 +23,16 @@
       "tp1_hit": false,
       "qty": 15084.645713217047,
       "real_pnl": 0.0
+    },
+    "CAP-USDT-SWAP": {
+      "dir": "LONG",
+      "entry": 0.10631,
+      "sl": 0.09557,
+      "tp1": 0.14666,
+      "tp2": 0.1574,
+      "tp1_hit": false,
+      "qty": 2759.7227493946552,
+      "real_pnl": 0.0
     }
   }
 }
