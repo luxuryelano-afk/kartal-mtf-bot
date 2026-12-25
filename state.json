@@ -43,6 +43,16 @@
       "tp1_hit": false,
       "qty": 45.2600101448782,
       "real_pnl": 0.0
+    },
+    "FIL-USDT-SWAP": {
+      "dir": "SHORT",
+      "entry": 0.4443,
+      "sl": 0.4481,
+      "tp1": 0.3663,
+      "tp2": 0.3585,
+      "tp1_hit": false,
+      "qty": 659.1064733344622,
+      "real_pnl": 0.0
     }
   }
 }
