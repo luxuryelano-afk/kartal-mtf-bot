@@ -81,7 +81,6 @@ def get_klines(inst_id, bar, limit=180):
     for col in ["open", "high", "low", "close"]:
         df[col] = df[col].astype(float)
     return df
-
 def rma(series, length):
     return series.ewm(alpha=1/length, adjust=False).mean()
 
@@ -122,6 +121,7 @@ def get_daily_exact_liquidity(df_1d, pivot_len):
     if last_low is not None and close_now < last_low:
         last_low = None
     return last_high, last_low
+
 def get_structural_zigzag_sl(df, zz_len=SL_ZZ_LEN):
     sub = df.iloc[:-1]
     if len(sub) < zz_len + 2:
@@ -173,7 +173,6 @@ def close_existing_on_new_signal(state, inst_id, close_price, chat_id):
     sign = f"+${tot:.2f}" if tot > 0 else f"-${abs(tot):.2f}"
     send_telegram(f"🔄 YENİ SİNYALDE KAPATILDI ({sign})\n🪙 Coin: #{clean_sym(inst_id)}.P\n💰 Yeni Kasa: ${state['balance']:.2f}\n📊 İstatistik: {state['tp_count']} TP / {state['sl_count']} SL", chat_id)
     del state["positions"][inst_id]
-
 def check_open_positions(state, chat_id):
     closed = []
     for inst_id, pos in state["positions"].items():
@@ -294,3 +293,13 @@ def main():
                 new_signals.append(f"SHORT | #{sym}.P ({TIMEFRAME})\nGiriş: {entry:g}\nTP1 (%50): {tp1:g} | TP2: {tp2:g}\nSL: {sl_short:g} (Stop: %{(risk / entry) * 100.0:.2f})\nPozisyon: {pos_size:.2f}$ (Teminat: {margin:.2f}$)\nRSI ({TIMEFRAME}): {rsi_val.iloc[c_idx]:.1f} | 1D RSI: {rsi_1d:.1f}")
             time.sleep(0.06)
         except Exception as e:
+            print(f"{inst_id} tarama hatasi:", e)
+
+    if new_signals:
+        send_telegram(f"FUTURES TOP {TOP_N} TARAMA ({TIMEFRAME})\n\n" + "\n\n".join(new_signals), chat_id)
+    else:
+        print("Yeni sinyal yok.")
+    save_state(state)
+
+if __name__ == "__main__":
+    main()
