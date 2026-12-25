@@ -1,8 +1,8 @@
 {
   "chat_id": "5709681367",
-  "balance": 597.3469387755102,
+  "balance": 594.9692565329868,
   "tp_count": 0,
-  "sl_count": 1,
+  "sl_count": 2,
   "positions": {
     "BTW-USDT-SWAP": {
       "dir": "SHORT",
@@ -10,13 +10,6 @@
       "sl": 0.9739,
       "tp": 0.331,
       "qty": 322.7855499705556
-    },
-    "ONDO-USDT-SWAP": {
-      "dir": "SHORT",
-      "entry": 0.1633,
-      "sl": 0.1646,
-      "tp": 0.1607,
-      "qty": 1828.9863404026646
     },
     "LTC-USDT-SWAP": {
       "dir": "LONG",
