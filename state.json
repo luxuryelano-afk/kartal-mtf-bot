@@ -1,8 +1,8 @@
 {
   "chat_id": "5709681367",
-  "balance": 582.365188426101,
+  "balance": 576.7302754742321,
   "tp_count": 1,
-  "sl_count": 3,
+  "sl_count": 5,
   "positions": {
     "LTC-USDT-SWAP": {
       "dir": "LONG",
@@ -10,26 +10,6 @@
       "sl": 42.16,
       "tp": 42.94000000000001,
       "qty": 7.040864436297857
-    },
-    "BTC-USDT-SWAP": {
-      "dir": "SHORT",
-      "entry": 49647.8,
-      "sl": 50288.0,
-      "tp1": 40762.0,
-      "tp2": 40121.8,
-      "tp1_hit": false,
-      "qty": 0.005864964695576651,
-      "real_pnl": 0.0
-    },
-    "HBAR-USDT-SWAP": {
-      "dir": "SHORT",
-      "entry": 0.04801,
-      "sl": 0.04832,
-      "tp1": 0.03951,
-      "tp2": 0.0392,
-      "tp1_hit": false,
-      "qty": 6065.040496001885,
-      "real_pnl": 0.0
     }
   }
 }
