@@ -1,16 +1,9 @@
 {
   "chat_id": "5709681367",
-  "balance": 588.6028757297291,
+  "balance": 586.7722509762916,
   "tp_count": 2,
-  "sl_count": 5,
+  "sl_count": 6,
   "positions": {
-    "LTC-USDT-SWAP": {
-      "dir": "LONG",
-      "entry": 42.42,
-      "sl": 42.16,
-      "tp": 42.94000000000001,
-      "qty": 7.040864436297857
-    },
     "GPRO-USDT-SWAP": {
       "dir": "LONG",
       "entry": 0.7116,
