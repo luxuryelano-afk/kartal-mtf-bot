@@ -53,6 +53,46 @@
       "tp1_hit": false,
       "qty": 59256.81673141408,
       "real_pnl": 0.0
+    },
+    "HOME-USDT-SWAP": {
+      "dir": "LONG",
+      "entry": 0.008586,
+      "sl": 0.008332,
+      "tp1": 0.008967,
+      "tp2": 0.009347999999999997,
+      "tp1_hit": false,
+      "qty": 33658.92094096279,
+      "real_pnl": 0.0
+    },
+    "BAT-USDT-SWAP": {
+      "dir": "LONG",
+      "entry": 0.06941,
+      "sl": 0.06811,
+      "tp1": 0.2245,
+      "tp2": 0.2258,
+      "tp1_hit": false,
+      "qty": 4163.600276604329,
+      "real_pnl": 0.0
+    },
+    "SHIB-USDT-SWAP": {
+      "dir": "SHORT",
+      "entry": 3.158e-06,
+      "sl": 3.17e-06,
+      "tp1": 3.025e-06,
+      "tp2": 2.699e-06,
+      "tp1_hit": false,
+      "qty": 91512189.74005905,
+      "real_pnl": 0.0
+    },
+    "PI-USDT-SWAP": {
+      "dir": "LONG",
+      "entry": 0.05622,
+      "sl": 0.05508,
+      "tp1": 0.06669,
+      "tp2": 0.06783,
+      "tp1_hit": false,
+      "qty": 5140.439260033911,
+      "real_pnl": 0.0
     }
   }
 }
