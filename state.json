@@ -43,6 +43,16 @@
       "tp1_hit": false,
       "qty": 45.2600101448782,
       "real_pnl": 0.0
+    },
+    "AKE-USDT-SWAP": {
+      "dir": "SHORT",
+      "entry": 0.000397,
+      "sl": 0.0004056,
+      "tp1": 0.0003747,
+      "tp2": 0.0003661,
+      "tp1_hit": false,
+      "qty": 729715.4291091992,
+      "real_pnl": 0.0
     }
   }
 }
