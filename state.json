@@ -1,8 +1,8 @@
 {
   "chat_id": "5709681367",
-  "balance": 544.8901037616934,
+  "balance": 543.8086248426143,
   "tp_count": 5,
-  "sl_count": 21,
+  "sl_count": 23,
   "positions": {
     "GPRO-USDT-SWAP": {
       "dir": "LONG",
@@ -54,16 +54,6 @@
       "qty": 11594.968906258862,
       "real_pnl": 0.0
     },
-    "SHIB-USDT-SWAP": {
-      "dir": "SHORT",
-      "entry": 3.156e-06,
-      "sl": 3.168e-06,
-      "tp1": 3.025e-06,
-      "tp2": 2.699e-06,
-      "tp1_hit": false,
-      "qty": 88255851.06021567,
-      "real_pnl": 0.0
-    },
     "GALA-USDT-SWAP": {
       "dir": "SHORT",
       "entry": 0.0008601,
@@ -72,16 +62,6 @@
       "tp2": 0.0008427000000000003,
       "tp1_hit": false,
       "qty": 316759.7394266326,
-      "real_pnl": 0.0
-    },
-    "XAU-USDT-SWAP": {
-      "dir": "SHORT",
-      "entry": 3647.4,
-      "sl": 3647.7,
-      "tp1": 3434.1,
-      "tp2": 3433.8,
-      "tp1_hit": false,
-      "qty": 0.07469568785459414,
       "real_pnl": 0.0
     },
     "PI-USDT-SWAP": {
