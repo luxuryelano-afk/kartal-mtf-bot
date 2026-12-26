@@ -1,8 +1,8 @@
 {
   "chat_id": "5709681367",
-  "balance": 585.682012205003,
+  "balance": 583.177407606332,
   "tp_count": 2,
-  "sl_count": 9,
+  "sl_count": 10,
   "positions": {
     "GPRO-USDT-SWAP": {
       "dir": "LONG",
@@ -44,16 +44,6 @@
       "qty": 45.2600101448782,
       "real_pnl": 0.0
     },
-    "FIL-USDT-SWAP": {
-      "dir": "SHORT",
-      "entry": 0.4443,
-      "sl": 0.4481,
-      "tp1": 0.3663,
-      "tp2": 0.3585,
-      "tp1_hit": false,
-      "qty": 659.1064733344622,
-      "real_pnl": 0.0
-    },
     "ZEC-USDT-SWAP": {
       "dir": "LONG",
       "entry": 812.98,
@@ -62,6 +52,16 @@
       "tp2": 993.0400000000001,
       "tp1_hit": false,
       "qty": 0.36020690066483985,
+      "real_pnl": 0.0
+    },
+    "SOXS-USDT-SWAP": {
+      "dir": "SHORT",
+      "entry": 37.54,
+      "sl": 37.67,
+      "tp1": 37.1,
+      "tp2": 36.97,
+      "tp1_hit": false,
+      "qty": 7.767413526988973,
       "real_pnl": 0.0
     }
   }
