@@ -1,8 +1,8 @@
 {
   "chat_id": "5709681367",
-  "balance": 545.1865297091201,
+  "balance": 544.0078084944897,
   "tp_count": 5,
-  "sl_count": 23,
+  "sl_count": 24,
   "positions": {
     "GPRO-USDT-SWAP": {
       "dir": "LONG",
@@ -104,14 +104,14 @@
       "qty": 41715.91169397164,
       "real_pnl": 0.0
     },
-    "ETH-USDT-SWAP": {
+    "WLD-USDT-SWAP": {
       "dir": "LONG",
-      "entry": 1580.14,
-      "sl": 1573.29,
-      "tp1": 2451.13,
-      "tp2": 2457.9800000000005,
+      "entry": 0.2557,
+      "sl": 0.2525,
+      "tp1": 0.5987,
+      "tp2": 0.6019,
       "tp1_hit": false,
-      "qty": 0.17207608972705402,
+      "qty": 1063.7618468801131,
       "real_pnl": 0.0
     }
   }
