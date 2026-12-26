@@ -73,6 +73,26 @@
       "tp1_hit": false,
       "qty": 316759.7394266326,
       "real_pnl": 0.0
+    },
+    "XAU-USDT-SWAP": {
+      "dir": "SHORT",
+      "entry": 3647.4,
+      "sl": 3647.7,
+      "tp1": 3434.1,
+      "tp2": 3433.8,
+      "tp1_hit": false,
+      "qty": 0.07469568785459414,
+      "real_pnl": 0.0
+    },
+    "PI-USDT-SWAP": {
+      "dir": "LONG",
+      "entry": 0.05675,
+      "sl": 0.05628,
+      "tp1": 0.06669,
+      "tp2": 0.06716,
+      "tp1_hit": false,
+      "qty": 4800.793865741792,
+      "real_pnl": 0.0
     }
   }
 }
