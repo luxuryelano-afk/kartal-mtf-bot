@@ -93,6 +93,16 @@
       "tp1_hit": false,
       "qty": 4800.793865741792,
       "real_pnl": 0.0
+    },
+    "SOXL-USDT-SWAP": {
+      "dir": "SHORT",
+      "entry": 37.99,
+      "sl": 38.05,
+      "tp1": 28.28,
+      "tp2": 24.65,
+      "tp1_hit": false,
+      "qty": 7.171493863670615,
+      "real_pnl": 0.0
     }
   }
 }
