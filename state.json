@@ -1,8 +1,8 @@
 {
   "chat_id": "5709681367",
-  "balance": 577.990990398213,
-  "tp_count": 2,
-  "sl_count": 13,
+  "balance": 578.0453845378897,
+  "tp_count": 3,
+  "sl_count": 14,
   "positions": {
     "GPRO-USDT-SWAP": {
       "dir": "LONG",
@@ -74,16 +74,6 @@
       "qty": 4163.600276604329,
       "real_pnl": 0.0
     },
-    "SHIB-USDT-SWAP": {
-      "dir": "SHORT",
-      "entry": 3.158e-06,
-      "sl": 3.17e-06,
-      "tp1": 3.025e-06,
-      "tp2": 2.699e-06,
-      "tp1_hit": false,
-      "qty": 91512189.74005905,
-      "real_pnl": 0.0
-    },
     "PI-USDT-SWAP": {
       "dir": "LONG",
       "entry": 0.05622,
@@ -94,14 +84,34 @@
       "qty": 5140.439260033911,
       "real_pnl": 0.0
     },
-    "ANTHROPIC-USDT-SWAP": {
-      "dir": "LONG",
-      "entry": 157.64,
-      "sl": 157.47,
-      "tp1": 157.89499999999998,
-      "tp2": 158.14999999999995,
+    "TRUMP-USDT-SWAP": {
+      "dir": "SHORT",
+      "entry": 0.7545,
+      "sl": 0.7583,
+      "tp1": 0.6244,
+      "tp2": 0.6205999999999999,
       "tp1_hit": false,
-      "qty": 1.8332624663734236,
+      "qty": 382.8226214572098,
+      "real_pnl": 0.0
+    },
+    "SHIB-USDT-SWAP": {
+      "dir": "SHORT",
+      "entry": 3.154e-06,
+      "sl": 3.17e-06,
+      "tp1": 3.025e-06,
+      "tp2": 2.699e-06,
+      "tp1_hit": false,
+      "qty": 91636871.359843,
+      "real_pnl": 0.0
+    },
+    "CRCL-USDT-SWAP": {
+      "dir": "SHORT",
+      "entry": 47.65,
+      "sl": 47.82,
+      "tp1": 39.31,
+      "tp2": 39.14,
+      "tp1_hit": false,
+      "qty": 6.0655339405864614,
       "real_pnl": 0.0
     }
   }
